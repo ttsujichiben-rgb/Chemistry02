@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学基礎 正誤チェック</title>
+    <style>
+        :root {
+            --primary-color: #ff8fab;
+            --secondary-color: #ffd166;
+            --bg-color: #f0faff;
+            --text-color: #333;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app-container {
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 4px solid var(--secondary-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .instruction {
+            font-size: 0.9rem;
+            background: #fff0f3;
+            padding: 10px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            color: #d63384;
+            font-weight: bold;
+        }
+
+        #quiz-card {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 3px dashed #bde0fe;
+            border-radius: 20px;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        #quiz-card:active {
+            transform: scale(0.98);
+        }
+
+        .q-number {
+            font-weight: bold;
+            color: #4cc9f0;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .parentheses {
+            color: #e63946;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        #answer-area {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff4d6d;
+            min-height: 2em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tap-hint {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .correct-label {
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 0 #fb6f92;
+            transition: 0.1s;
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #fb6f92;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .progress {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <h1>🧪 化学基礎 正誤チェック</h1>
+    <div class="instruction">
+        （　　）の語句が正しければ〇、<br>間違っていれば正しい語句を考えよう！
+    </div>
+
+    <div id="quiz-card" onclick="showAnswer()">
+        <div class="q-number" id="q-count">Question</div>
+        <div class="question-text" id="q-text"></div>
+        <div id="answer-area" class="hidden">
+            <span class="correct-label">【正解】</span>
+            <span id="a-text"></span>
+        </div>
+        <div id="tap-msg" class="tap-hint">タップで正解を表示</div>
+    </div>
+
+    <button id="next-btn" class="hidden" onclick="nextQuestion()">次へ進む！</button>
+    
+    <div class="progress" id="progress-text"></div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "陽子の数と<span class='parentheses'>（電子）</span>の数の和が、その原子の質量数である。", a: "中性子" },
+        { q: "<span class='parentheses'>（中性子）</span>の質量は、陽子の質量に比べてはるかに小さい。", a: "電子" },
+        { q: "ふつう、原子核は、<span class='parentheses'>（陽子）</span>と中性子からなる。", a: "〇" },
+        { q: "同位体の関係にある原子は、中性子の数は異なるが、<span class='parentheses'>（質量数）</span>は等しい。", a: "原子番号または陽子数" },
+        { q: "原子の電子殻で、原子核に最も近いものは<span class='parentheses'>（M殻）</span>である。", a: "K殻" },
+        { q: "原子の電子殻において、M殻は最大<span class='parentheses'>（8個）</span>の電子を収容できる。", a: "18個" },
+        { q: "窒素原子の最外殻電子の数は<span class='parentheses'>（3個）</span>である。", a: "5個" },
+        { q: "貴ガス元素の原子の価電子の数は<span class='parentheses'>（8個）</span>である。", a: "0個" },
+        { q: "ナトリウム原子は、電子1個を放出して<span class='parentheses'>（アルゴン）</span>と同じ電子配置をもつイオンとなる。", a: "ネオン" },
+        { q: "イオン化エネルギーの<span class='parentheses'>（大きい）</span>原子ほど、陽イオンになりやすい。", a: "小さい" },
+        { q: "電子親和力の<span class='parentheses'>（大きい）</span>原子ほど、陰イオンになりやすい。", a: "〇" },
+        { q: "17族の元素は、1価の<span class='parentheses'>（陽イオン）</span>になりやすい。", a: "陰イオン" },
+        { q: "18族に属する元素を<span class='parentheses'>（ハロゲン元素）</span>という。", a: "貴ガス元素（希ガス元素）" },
+        { q: "<span class='parentheses'>（遷移元素）</span>は、最外殻電子の数が1個または2個の場合が多い。", a: "〇" },
+        { q: "<span class='parentheses'>（典型元素）</span>は、周期表の横に並ぶ元素どうしの性質が似ていることが多い。", a: "遷移元素" }
+    ];
+
+    let questions = [];
+    let currentIndex = 0;
+
+    // シャッフル関数
+    function shuffle() {
+        questions = [...quizData].sort(() => Math.random() - 0.5);
+    }
+
+    function init() {
+        shuffle();
+        currentIndex = 0;
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentIndex];
+        document.getElementById('q-text').innerHTML = q.q;
+        document.getElementById('a-text').innerText = q.a;
+        document.getElementById('q-count').innerText = `第 ${currentIndex + 1} 問`;
+        document.getElementById('progress-text').innerText = `${currentIndex + 1} / ${questions.length}`;
+        
+        // リセット
+        document.getElementById('answer-area').classList.add('hidden');
+        document.getElementById('tap-msg').classList.remove('hidden');
+        document.getElementById('next-btn').classList.add('hidden');
+    }
+
+    function showAnswer() {
+        document.getElementById('answer-area').classList.remove('hidden');
+        document.getElementById('tap-msg').classList.add('hidden');
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex >= questions.length) {
+            alert("全問終了！最初に戻ります。");
+            init();
+        } else {
+            showQuestion();
+        }
+    }
+
+    // 開始
+    init();
+</script>
+
+</body>
+</html>
